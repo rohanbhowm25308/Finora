@@ -675,6 +675,4 @@ If you find this project interesting or useful, consider giving the repository a
 
 ### Finora — Turning Transactions into Intelligence.
 
-**Designed & Developed by Rohan Bhowmik**
-
 </div>
