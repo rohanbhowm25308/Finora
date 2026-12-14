@@ -29,25 +29,47 @@ def session_secret():
 
 app = Flask(__name__)
 app.config.update(SECRET_KEY=session_secret(),
-                  MAX_CONTENT_LENGTH=int(os.getenv("MAX_UPLOAD_MB","8" if os.getenv("RENDER") else "0"))*1048576 or None, SESSION_COOKIE_HTTPONLY=True,
+                  MAX_CONTENT_LENGTH=int(os.getenv("MAX_UPLOAD_MB","32" if os.getenv("RENDER") else "0"))*1048576 or None, SESSION_COOKIE_HTTPONLY=True,
                   SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=os.getenv("SECURE_COOKIE") == "1")
 
 @app.get("/healthz")
 def health():
     return jsonify(status="ok")
 
+from threading import Lock
+from time import monotonic
+from collections import deque
+gate=Lock()
+calls=deque()
+
 @app.before_request
-def demo_access():
-    if request.path == "/healthz":
-        return
-    password = os.getenv("DEMO_PASSWORD", "")
-    if not password:
-        if os.getenv("RENDER") and os.getenv("GROQ_API_KEY"):
-            return Response("Set DEMO_PASSWORD or remove GROQ_API_KEY in Render.", 503)
-        return
-    auth = request.authorization
-    if not auth or auth.type != "basic" or auth.username != "finora" or not secrets.compare_digest((auth.password or "").encode(), password.encode()):
-        return Response("Private demo", 401, {"WWW-Authenticate": 'Basic realm="Finora"'})
+def public_demo():
+    if request.path=="/healthz": return
+    if request.method=="POST" and request.headers.get("Sec-Fetch-Site")=="cross-site":
+        return jsonify(error="Use the Finora site to submit requests."),403
+    if not gate.acquire(timeout=45):
+        return jsonify(error="Server busy. Please retry shortly."),503
+    request.environ["finora.lock"]=True
+    if request.path=="/api/analyst" and request.method=="POST":
+        now=monotonic()
+        while calls and now-calls[0]>=3600: calls.popleft()
+        if len(calls)>=100 or sum(now-t<60 for t in calls)>=10:
+            return jsonify(error="Public chat limit reached. Try again later."),429
+        calls.append(now)
+
+@app.teardown_request
+def release_gate(error):
+    if request.environ.pop("finora.lock",False): gate.release()
+
+def compact(data):
+    if len(data["transactions"])>5000:
+        fields=list(data["transactions"][0])
+        for key in ["anomaly","anomaly_score"]:
+            if key not in fields: fields.append(key)
+        data["columns"]=fields
+        data["alerts"]=[]
+        data["transactions"]=[[row.get(k) for k in fields] for row in data["transactions"]]
+    return data
 
 def workspace():
     if "workspace_id" not in session:
@@ -79,7 +101,7 @@ def index():
     # usable before the first API request or any ML dependency initialization.
     try:
         _, state = workspace()
-        initial_state = snapshot(state)
+        initial_state = snapshot(state) if len(state["rows"])<=5000 else None
         error = None
     except Exception:
         app.logger.exception("Workspace initialization failed")
@@ -90,24 +112,27 @@ def index():
 @app.get("/api/state")
 def get_state():
     _, state = workspace()
-    return jsonify(snapshot(state))
+    return jsonify(compact(snapshot(state)))
 
 @app.post("/api/run")
 def run_monitoring():
     _, state = workspace()
-    computed.cache_clear()
     invalidate_model(state)
-    return jsonify(snapshot(state))
+    return jsonify(compact(snapshot(state)))
 
 @app.post("/api/import")
 def import_file():
-    ident, state = workspace()
+    session.setdefault("workspace_id",secrets.token_hex(16))
+    ident=session["workspace_id"]
+    state={"rules":load_state(ident)["rules"]}
     upload = request.files.get("file")
     if not upload or not upload.filename.lower().endswith(".csv"):
         raise ValueError("Choose a CSV file.")
     try:
         from io import TextIOWrapper
-        text = TextIOWrapper(upload.stream, encoding="utf-8-sig", newline="")
+        bom=upload.stream.read(2)
+        upload.stream.seek(0)
+        text = TextIOWrapper(upload.stream, encoding="utf-16" if bom in (bytes([255,254]),bytes([254,255])) else "utf-8-sig", newline="")
         state = replace_data(state, text, "Imported CSV")
     except UnicodeDecodeError:
         raise ValueError("Please save the CSV as UTF-8.")
@@ -115,14 +140,14 @@ def import_file():
     if not result["transactions"]:
         raise ValueError("No valid transactions. Check dates, amounts and statuses. Previous data retained.")
     save_state(ident, state)
-    return jsonify(result)
+    return jsonify(compact(result))
 
 @app.post("/api/reset")
 def reset():
     ident, _ = workspace()
     state = new_state()
     save_state(ident, state)
-    return jsonify(snapshot(state))
+    return jsonify(compact(snapshot(state)))
 
 @app.post("/api/rules")
 def rules():
@@ -132,7 +157,7 @@ def rules():
         raise ValueError("Provide rule settings.")
     state = update_rules(state, data)
     save_state(ident, state)
-    return jsonify(snapshot(state))
+    return jsonify(compact(snapshot(state)))
 
 @app.post("/api/review")
 def review_alert():
@@ -142,7 +167,7 @@ def review_alert():
         raise ValueError("Provide the transaction ID and review status.")
     state = review(state, data.get("transaction_id"), data.get("status"))
     save_state(ident, state)
-    return jsonify(snapshot(state))
+    return jsonify(compact(snapshot(state)))
 
 @app.post("/api/analyst")
 def ask():

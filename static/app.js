@@ -49,6 +49,12 @@ async function api(url,opts={}){
    const res=await fetch(url,{...opts,cache:"no-store",credentials:"same-origin",signal:controller.signal});
    let data;
    try{data=await res.json()}catch(e){throw new Error("Flask returned an unexpected response. Check the terminal.")}
+   if(data.columns){
+     const fields=data.columns;
+     data.transactions=data.transactions.map(values=>{const row={};fields.forEach((k,i)=>row[k]=values[i]);return row});
+     data.alerts=data.transactions.filter(r=>r.priority!=="None").sort((a,b)=>Number(b.priority==="High")-Number(a.priority==="High"));
+     delete data.columns;
+   }
    if(!res.ok)throw new Error(data.error||"Request failed ("+res.status+")");
    return data;
  }catch(e){if(e.name==="AbortError")throw new Error("The server took too long to respond. Please retry.");throw e}
@@ -288,7 +294,7 @@ document.addEventListener("keydown",e=>{if(e.target.id==="question"&&e.key==="En
 window.addEventListener("pagehide",()=>stopVoice(true));
 document.addEventListener("change",e=>{if(e.target.id==="filter"){selection=e.target.value;pageNumber=0;renderTable()}});
 document.addEventListener("submit",e=>{if(e.target.id==="rulesForm"){e.preventDefault();const data=Object.fromEntries(new FormData(e.target));applyRules(data)}if(e.target.id==="chatForm"){e.preventDefault();submitChatDraft()}});
-$("#fileInput").addEventListener("change",e=>{const file=e.target.files[0];e.target.value="";if(!file)return;if(!confirm("Replace this workspace dataset with "+file.name+"?"))return;filter="";selection="All";pageNumber=0;const fd=new FormData();fd.append("file",file);toast("Importing CSV…");mutate(()=>api("/api/import",{method:"POST",body:fd}),"CSV imported and analysed.")});
+$("#fileInput").addEventListener("change",e=>{const file=e.target.files[0];e.target.value="";if(!file)return;if(!confirm("Replace this workspace dataset with "+file.name+"?"))return;filter="";selection="All";pageNumber=0;const fd=new FormData();fd.append("file",file);toast("Importing CSV… Please wait.");mutate(()=>api("/api/import",{method:"POST",body:fd}),"CSV imported and analysed.")});
 $("#closeDialog").addEventListener("click",()=>$("#detailDialog").close());$("#detailDialog").addEventListener("click",e=>{if(e.target===$("#detailDialog"))$("#detailDialog").close()});
 $("#menuBtn").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));$("#refreshBtn").addEventListener("click",()=>fetchState());
 function boot(){

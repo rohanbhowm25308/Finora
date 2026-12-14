@@ -134,6 +134,15 @@ vm.runInContext(fs.readFileSync("static/app.js","utf8"),ctx);
  assert(!recorded.running);
  recorded.emit("late callback");
  assert.equal(vm.runInContext('chatDraft',ctx),"Draft voice note");
+ if(process.argv[3]){
+   response=JSON.parse(fs.readFileSync(process.argv[3],"utf8"));
+   await vm.runInContext('api("/api/import").then(data=>setState(data))',ctx);
+   assert.equal(vm.runInContext("state.transactions.length",ctx),60000);
+   assert.equal(vm.runInContext("state.alerts.length",ctx),892);
+   location.hash="#transactions";handlers["window:hashchange"]();
+   assert(fakeEl("#dataTable").innerHTML.includes("PAYMENTS-"));
+   console.log("Payments import UI passed");
+ }
  console.log("Voice input, editable transcription, manual send, Shift+Enter, permission and browser fallback checks passed.");
  console.log("Direct bootstrap, in-section card transitions, search, details, review and analyst UI regression checks passed.");
 })().catch(e=>{console.error(e);process.exit(1)});

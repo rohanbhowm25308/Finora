@@ -4,8 +4,8 @@ Push the contents of this folder, including .python-version and render.yaml, to 
 
 Manual Web Service alternative: Python, build pip install -r requirements.txt, start gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 120. Set a unique random SECRET_KEY and SECURE_COOKIE=1. Health path /healthz.
 
-Public demo: local analyst by default. For Groq add DEMO_PASSWORD and GROQ_API_KEY together in Render Environment, then sign in with username finora and that password. This protects the entire demo. Optional INSTAGRAM_HANDLE. Never use real financial data. No rate limiting; not production ready.
-Free demo defaults: 8 MiB per request including overhead and 20,000 data rows. Use data/transactions.csv. For 60,000 rows run locally or increase MAX_CSV_ROWS after provisioning enough RAM. SQLite is temporary on Render Free; export before restarts. Local setup: copy .env.example to .env if needed.
+Public demo: no login. Remove DEMO_PASSWORD. Optional GROQ_API_KEY and INSTAGRAM_HANDLE. Chat is capped at 10 requests/minute and 100/hour per running process across visitors, reset on restart. Use synthetic data only. No production access controls.
+Set MAX_UPLOAD_MB=32 (request including overhead), MAX_CSV_ROWS=100000. ML_MAX_ROWS defaults to 20000 on Render; larger uploads use full rule analysis without Isolation Forest. Local mode has no default file/row cap. Resource limits apply; SQLite is temporary on Render Free. UTF-8 or BOM UTF-16, comma/tab/pipe/semicolon, ISO or day-first dates, INR amounts, common header aliases; see core.py. All six logical fields required.
 
 # Finora — Render Edition
 
@@ -133,7 +133,6 @@ Remove the temporary state.json afterward. V2: 10 Python tests passed, including
 
 ## Deployment (optional)
 
-For a private demo using Render: install command `pip install -r requirements.txt`; start command `gunicorn app:app --workers 1 --bind 0.0.0.0:$PORT`. Set a stable random SECRET_KEY, SECURE_COOKIE=1 (HTTPS), and optionally the Groq key. SQLite persists only on the local disk and resets if the host's filesystem is ephemeral. No authentication or rate limits are included; do not expose this student demo to untrusted users or upload real financial data.
 
 ## Important
 

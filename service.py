@@ -40,9 +40,7 @@ def save_state(identifier, state):
         conn.execute("INSERT INTO workspaces VALUES (?,?) ON CONFLICT(id) DO UPDATE SET state=excluded.state",
                      (identifier, json.dumps(state)))
 
-@lru_cache(maxsize=1)
-def computed(serialized):
-    state = json.loads(serialized)
+def computed(state):
     result = monitor(state["rows"], state["rules"])
     for row in result["transactions"]:
         row["review_status"] = state["reviews"].get(row["transaction_id"], "Pending") if row["reasons"] else "Not flagged"
@@ -93,10 +91,12 @@ def model_worker(key, rows):
     with MODEL_LOCK:
         MODEL_RUNNING.discard(key)
         MODEL_RESULTS[key] = response
-        while len(MODEL_RESULTS) > 8:
+        while len(MODEL_RESULTS) > 2:
             MODEL_RESULTS.popitem(last=False)
 
 def model_result(state, rows):
+    if os.getenv("RENDER") and len(rows)>int(os.getenv("ML_MAX_ROWS","20000")):
+        return {"ml":unavailable("Hosted ML limit exceeded. Rules, reports and dashboard cover all rows. Run locally for full ML."),"scores":{}}
     if len(rows) < 20:
         return {"ml": unavailable("At least 20 valid records are needed for anomaly detection."), "scores": {}}
     key = ml_key(state)
@@ -104,7 +104,7 @@ def model_result(state, rows):
         if key in MODEL_RESULTS:
             MODEL_RESULTS.move_to_end(key)
             return MODEL_RESULTS[key]
-        if key not in MODEL_RUNNING and len(MODEL_RUNNING) < 2:
+        if key not in MODEL_RUNNING and len(MODEL_RUNNING) < 1:
             MODEL_RUNNING.add(key)
             # Only model-required features and fictional record IDs are passed into the local process.
             fields = ("transaction_id", "amount", "recent_count", "recent_failures", "status")
@@ -119,7 +119,7 @@ def invalidate_model(state):
 
 def snapshot(state, include_model=True):
     # Cached rule data is copied before adding changing ML fields.
-    result = copy.deepcopy(computed(json.dumps(state, sort_keys=True)))
+    result = computed(state)
     response = model_result(state, result["transactions"]) if include_model else {
         "ml": {"available": False, "status": "pending", "count": 0, "message": "ML analysis will start shortly."},
         "scores": {}}

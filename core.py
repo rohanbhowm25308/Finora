@@ -1,5 +1,7 @@
 """LearnDepth PS07: standalone monitoring engine (Python standard library only)."""
 import os
+import re
+from collections import deque
 import csv
 import io
 import math
@@ -29,32 +31,66 @@ def validate_rules(values):
     return result
 
 def parse_date(value):
-    dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    try:
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        for form in ("%d/%m/%Y","%d-%m-%Y","%Y/%m/%d","%d %b %Y"):
+            for end in (""," %H:%M"," %H:%M:%S"," %I:%M %p"):
+                try:
+                    return datetime.strptime(value,form+end)
+                except ValueError:
+                    pass
+        raise ValueError("Unsupported date")
     return dt.astimezone(timezone.utc).replace(tzinfo=None) if dt.tzinfo else dt
 
+ALIASES = [
+ "transactionid txnid txid paymentid transactionnumber transactionno txnno referenceid referenceno referencenumber utr orderid id",
+ "customerid userid clientid custid accountid accountnumber accountno payerid customer",
+ "timestamp datetime transactiondate transactiondatetime transactiontimestamp txndate txntime paymentdate paymentdatetime createdat date",
+ "amount transactionamount txnamount paymentamount amountinr amountpayable value totalamount amt inramount",
+ "channel paymentchannel paymentmethod paymentmode mode method paymenttype transactionchannel",
+ "status paymentstatus transactionstatus txnstatus result outcome"
+]
+STATUS = {k:v for v,words in [('success','success successful succeeded completed paid approved settled'),('failed','failed failure declined rejected unsuccessful'),('pending','pending processing initiated')] for k in words.split()}
+
 def read_csv(content):
+    stream=io.StringIO(content.lstrip("\ufeff")) if isinstance(content,str) else content
+    header=stream.readline()
+    while header and not header.strip():
+        header=stream.readline()
+    if header.strip().lower().startswith('sep='):
+        header=stream.readline()
+    sep=max([",",";","\t","|"],key=header.count)
     try:
-        stream = io.StringIO(content.lstrip("\ufeff")) if isinstance(content,str) else content
-        header = stream.readline()
-        stream.seek(0)
-        sep = max([",",";","\t"],key=header.count)
-        reader = csv.DictReader(stream, delimiter=sep, strict=True)
-        if reader.fieldnames:
-            reader.fieldnames = [x.strip().lower().replace(" ","_").replace("-","_") for x in reader.fieldnames]
-        if not reader.fieldnames or not set(FIELDS).issubset(reader.fieldnames):
-            raise ValueError("CSV must contain: " + ", ".join(FIELDS))
-        rows = []
-        limit = int(os.getenv("MAX_CSV_ROWS","20000" if os.getenv("RENDER") else "0"))
-        for row in reader:
-            if limit and len(rows)>=limit:
-                raise ValueError(f"This demo supports up to {limit:,} CSV rows. Use a smaller file or run locally.")
-            rows.append({key: row.get(key) or "" for key in FIELDS})
-        if not rows:
-            raise ValueError("The uploaded CSV is empty.")
+        names=[re.sub('[^a-z0-9]','',v.lower()) for v in next(csv.reader([header],delimiter=sep,strict=True))]
+        mapping={}
+        for key,aliases in zip(FIELDS,ALIASES):
+            for name in aliases.split():
+                if name in names:
+                    if names.count(name)>1: raise ValueError("Duplicate column: "+key)
+                    mapping[key]=names.index(name)
+                    break
+        missing=[k for k in FIELDS if k not in mapping]
+        if missing: raise ValueError("Missing columns: "+", ".join(missing)+". Check the CSV header. Required: "+", ".join(FIELDS))
+        rows=[]
+        limit=int(os.getenv("MAX_CSV_ROWS","100000" if os.getenv("RENDER") else "0"))
+        for values in csv.reader(stream,delimiter=sep,strict=True):
+            if not values: continue
+            if limit and len(rows)>=limit: raise ValueError(f"Limit: {limit:,} rows. Split the CSV or run locally.")
+            row={k:values[i].strip() if i<len(values) else "" for k,i in mapping.items()}
+            if len(values)>len(names): raise ValueError(f"Extra fields in record {len(rows)+1}. Quote amounts containing commas.")
+            if 'time' in names and names.index('time')<len(values) and ':' not in row['timestamp']:
+                row['timestamp']+=' '+values[names.index('time')].strip()
+            amount=re.sub(r'^(?:₹|INR|Rs\.?)\s*','',row['amount'],flags=re.I)
+            if re.fullmatch(r'\d{1,3}(?:,\d{2})*,\d{3}(?:\.\d+)?',amount): amount=amount.replace(',','')
+            row['amount']=amount
+            status=row['status'].lower()
+            row['status']=STATUS.get(status,status)
+            rows.append(row)
+        if not rows: raise ValueError("The uploaded CSV is empty.")
         return rows
     except csv.Error as error:
-        raise ValueError("Malformed CSV: " + str(error)) from error
-
+        raise ValueError("Malformed CSV: "+str(error)) from error
 
 def monitor(raw_rows, rules=None):
     rules = validate_rules(rules or DEFAULT_RULES)
@@ -92,10 +128,11 @@ def monitor(raw_rows, rules=None):
     for row in checked:
         t = parse_date(row["timestamp"])
         customer = row["customer_id"]
-        history = histories.setdefault(customer, [])
-        failed = failures.setdefault(customer, [])
-        history[:] = [x for x in history if t-x <= timedelta(minutes=rules["repeat_minutes"])]
-        failed[:] = [x for x in failed if t-x <= timedelta(minutes=rules["failed_minutes"])]
+        history = histories.setdefault(customer, deque())
+        failed = failures.setdefault(customer, deque())
+        for queue,minutes in ((history,rules["repeat_minutes"]),(failed,rules["failed_minutes"])):
+            cutoff=timedelta(minutes=minutes)
+            while queue and t-queue[0]>cutoff: queue.popleft()
         history.append(t)
         if row["status"] == "failed":
             failed.append(t)
