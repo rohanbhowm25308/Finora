@@ -25,12 +25,6 @@ An intelligent, full-stack financial analytics platform combining Machine Learni
 
 <br>
 
-[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Visit_Finora-00C896?style=for-the-badge)](https://finora-jsow.onrender.com/)
-[![GitHub](https://img.shields.io/badge/GitHub-Source_Code-181717?style=for-the-badge&logo=github)](https://github.com/rohanbhowm25308/Finora)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077B5?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/rohan-bhowmik-b014473a1/)
-
-<br>
-
 **Machine Learning • Generative AI • Financial Analytics • Full-Stack Development**
 
 </div>
