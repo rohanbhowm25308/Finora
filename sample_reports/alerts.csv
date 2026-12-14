@@ -1,0 +1,19 @@
+transaction_id,customer_id,timestamp,amount,channel,status,priority,alert_reasons,review_status
+TX-10339,C-307,2026-12-13T20:06:00,6800.0,Card,failed,High,3 failed payments in the last 30 minutes.,Pending
+TX-10336,C-207,2026-12-13T18:02:00,92000.0,UPI,success,High,"Amount ₹92,000.00 exceeds ₹50,000.00. | 3 transactions in the last 5 minutes.",Pending
+TX-10333,C-306,2026-12-12T20:06:00,6800.0,Card,failed,High,3 failed payments in the last 30 minutes.,Pending
+TX-10330,C-206,2026-12-12T18:02:00,92000.0,UPI,success,High,"Amount ₹92,000.00 exceeds ₹50,000.00. | 3 transactions in the last 5 minutes.",Pending
+TX-10326,C-305,2026-12-11T20:06:00,6800.0,Card,failed,High,3 failed payments in the last 30 minutes.,Pending
+TX-10323,C-205,2026-12-11T18:02:00,92000.0,UPI,success,High,"Amount ₹92,000.00 exceeds ₹50,000.00. | 3 transactions in the last 5 minutes.",Pending
+TX-10320,C-304,2026-12-10T20:06:00,6800.0,Card,failed,High,3 failed payments in the last 30 minutes.,Pending
+TX-10317,C-204,2026-12-10T18:02:00,92000.0,UPI,success,High,"Amount ₹92,000.00 exceeds ₹50,000.00. | 3 transactions in the last 5 minutes.",Pending
+TX-10313,C-303,2026-12-09T20:06:00,6800.0,Card,failed,High,3 failed payments in the last 30 minutes.,Pending
+TX-10310,C-203,2026-12-09T18:02:00,92000.0,UPI,success,High,"Amount ₹92,000.00 exceeds ₹50,000.00. | 3 transactions in the last 5 minutes.",Pending
+TX-10307,C-302,2026-12-08T20:06:00,6800.0,Card,failed,High,3 failed payments in the last 30 minutes.,Pending
+TX-10304,C-202,2026-12-08T18:02:00,92000.0,UPI,success,High,"Amount ₹92,000.00 exceeds ₹50,000.00. | 3 transactions in the last 5 minutes.",Pending
+TX-10300,C-301,2026-12-07T20:06:00,6800.0,Card,failed,High,3 failed payments in the last 30 minutes.,Pending
+TX-10297,C-201,2026-12-07T18:02:00,92000.0,UPI,success,High,"Amount ₹92,000.00 exceeds ₹50,000.00. | 3 transactions in the last 5 minutes.",Pending
+TX-10340,C-407,2026-12-13T21:00:00,125000.0,Net banking,success,Medium,"Amount ₹125,000.00 exceeds ₹50,000.00.",Pending
+TX-10327,C-405,2026-12-11T21:00:00,125000.0,Net banking,success,Medium,"Amount ₹125,000.00 exceeds ₹50,000.00.",Pending
+TX-10314,C-403,2026-12-09T21:00:00,125000.0,Net banking,success,Medium,"Amount ₹125,000.00 exceeds ₹50,000.00.",Pending
+TX-10301,C-401,2026-12-07T21:00:00,125000.0,Net banking,success,Medium,"Amount ₹125,000.00 exceeds ₹50,000.00.",Pending

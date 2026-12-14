@@ -1,0 +1,4 @@
+rule,triggers
+High-value transaction,11
+Rapid transactions,7
+Repeated failed payments,7

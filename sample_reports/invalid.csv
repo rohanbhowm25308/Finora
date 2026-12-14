@@ -1,0 +1,4 @@
+line,transaction_id,errors
+342,TX-BAD1,Invalid ISO timestamp
+343,TX-BAD2,Missing customer_id; Invalid positive amount
+344,TX-10001,Duplicate transaction ID

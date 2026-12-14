@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Finora transaction risk monitoring workspace">
+  <title>Finora — Risk workspace</title>
+  <link rel="stylesheet" href="/static/style.css?v=finora1">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview"><span class="brand-mark" data-icon="shield"></span><span>Finora<small>RISK INTELLIGENCE</small></span></a>
+      <div class="workspace"><span class="workspace-icon" data-icon="building"></span><div><strong>Analyst workspace</strong><small>Transaction monitoring</small></div></div>
+      <nav aria-label="Main navigation" id="nav">
+        <div class="nav-caption">MONITOR</div>
+        <a href="#overview" data-page="overview"><span data-icon="layout"></span> Overview</a>
+        <a href="#transactions" data-page="transactions"><span data-icon="transactions"></span> Transactions</a>
+        <a href="#review" data-page="review"><span data-icon="alert"></span> Review queue <span class="nav-count" id="navCount">—</span></a>
+        <div class="nav-caption">INTELLIGENCE</div>
+        <a href="#rules" data-page="rules"><span data-icon="sliders"></span> Monitoring rules</a>
+        <a href="#analyst" data-page="analyst"><span data-icon="sparkles"></span> AI analyst <span class="ai-dot"></span></a>
+        <a href="#reports" data-page="reports"><span data-icon="report"></span> Reports</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note"><span class="green-dot"></span><div><strong>Review-first monitoring</strong><p>Alerts support human decisions. Payments are never blocked.</p></div></div>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="breadcrumbs"><button class="icon-btn mobile-toggle" id="menuBtn" aria-label="Toggle navigation"><span data-icon="menu"></span></button><span class="crumb-muted">Workspace</span><span data-icon="chevronright"></span><strong id="breadcrumb">Overview</strong></div>
+        <div class="header-actions"><span class="engine-status" id="engineStatus" role="status"><span class="green-dot"></span> Initializing</span><span class="source-pill"><span class="green-dot"></span><span id="sourceLabel">Demo dataset</span></span><button class="icon-btn" id="refreshBtn" title="Refresh data" aria-label="Refresh data"><span data-icon="refresh"></span></button></div>
+      </header>
+      <main id="main" aria-live="off">
+        <div class="loading-state"><span class="spinner"></span><p>Opening your risk workspace…</p><noscript><p>Enable JavaScript to use the dashboard.</p></noscript></div>
+      </main>
+      <footer class="credits">
+        <div><strong>Finora</strong><span>Python · Flask · Machine Learning · Generative AI · Agentic AI</span></div>
+        <div><span>Developed by <strong>Rohan Bhowmik</strong></span>
+        <nav aria-label="Developer profiles"><a href="https://www.linkedin.com/in/rohan-bhowmik-b014473a1/" target="_blank" rel="noopener">LinkedIn ↗</a>
+       <a href="https://www.instagram.com/rohan_._.bhowmik.84/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+        <a href="https://github.com/rohanbhowm25308" target="_blank" rel="noopener">GitHub ↗</a></nav></div>
+      </footer>
+    </div>
+  </div>
+  <dialog id="detailDialog"><div class="dialog-inner"><button class="icon-btn close-dialog" id="closeDialog" aria-label="Close details"><span data-icon="x"></span></button><div id="dialogBody"></div></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <input type="file" accept=".csv,text/csv" id="fileInput" hidden>
+  <script id="initialState" type="application/json">{{ initial_state|tojson }}</script>
+  <script id="initialError" type="application/json">{{ initial_error|tojson }}</script>
+  <script>
+    // A fallback is visible even if an outdated/corrupted JS asset fails to execute.
+    setTimeout(function () {
+      if (!document.documentElement.dataset.finoraReady) {
+        document.getElementById("main").innerHTML = '<section class="error-box"><strong>The dashboard did not initialize.</strong><p>Check that Flask is running, then reload the page. If it persists, open the browser console (F12) and check the terminal.</p><button class="btn primary" onclick="location.reload()">Reload workspace</button></section>';
+      }
+    }, 10000);
+  </script>
+  <script src="/static/app.js?v=finora1" defer></script>
+</body>
+</html>
