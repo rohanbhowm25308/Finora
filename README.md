@@ -1,141 +1,686 @@
-# Finora | Render demo
+<div align="center">
 
-Push the contents of this folder, including .python-version and render.yaml, to the GitHub repository root. Never commit .env or instance/. In Render select New > Blueprint, connect the repository, review and deploy. Check /healthz and then /.
+# 🛡️ Finora
 
-Manual Web Service alternative: Python, build pip install -r requirements.txt, start gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 120. Set a unique random SECRET_KEY and SECURE_COOKIE=1. Health path /healthz.
+### Intelligent Transaction Monitoring & Financial Risk Analytics
 
-Public demo: no login. Remove DEMO_PASSWORD. Optional GROQ_API_KEY and INSTAGRAM_HANDLE. Chat is capped at 10 requests/minute and 100/hour per running process across visitors, reset on restart. Use synthetic data only. No production access controls.
-Set MAX_UPLOAD_MB=32 (request including overhead), MAX_CSV_ROWS=100000. ML_MAX_ROWS defaults to 20000 on Render; larger uploads use full rule analysis without Isolation Forest. Local mode has no default file/row cap. Resource limits apply; SQLite is temporary on Render Free. UTF-8 or BOM UTF-16, comma/tab/pipe/semicolon, ISO or day-first dates, INR amounts, common header aliases; see core.py. All six logical fields required.
+**Transforming Financial Data into Actionable Intelligence**
 
-# Finora — Render Edition
+An intelligent, full-stack financial analytics platform combining Machine Learning, Generative AI, Data Science, and rule-based monitoring to identify unusual transaction patterns and support informed financial risk assessment.
 
-**Transaction Monitoring & Fraud Alert System**  
-LearnDepth Academy LLP · Python Programming Internship · Problem Statement 07  
-Developed as a learning project for Rohan Bhowmik.
+<br>
 
-Finora is a review-first FinTech dashboard built with HTML, CSS, JavaScript and Python Flask. A standalone Python rules engine identifies transactions requiring manual review; a separate machine-learning and AI layer adds supplementary analysis. A flag is not a confirmed fraud verdict, and the system never blocks a payment.
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css&logoColor=white)
 
-## Six essential features
+![Pandas](https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white)
+![Scikit Learn](https://img.shields.io/badge/Scikit--Learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Groq](https://img.shields.io/badge/Groq-F55036?style=for-the-badge&logoColor=white)
+![Render](https://img.shields.io/badge/Render-000000?style=for-the-badge&logo=render&logoColor=white)
 
-| Section | What it does |
+<br>
+
+[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Visit_Finora-00C896?style=for-the-badge)](https://finora-jsow.onrender.com/)
+[![GitHub](https://img.shields.io/badge/GitHub-Source_Code-181717?style=for-the-badge&logo=github)](https://github.com/rohanbhowm25308/Finora)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077B5?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/rohan-bhowmik-b014473a1/)
+
+<br>
+
+**Machine Learning • Generative AI • Financial Analytics • Full-Stack Development**
+
+</div>
+
+---
+
+## 📖 About Finora
+
+Financial transactions generate enormous amounts of data, making manual monitoring increasingly complex and time-consuming. Identifying unusual payment behaviour, repeated transaction failures, and suspicious financial activities requires more than traditional spreadsheet analysis.
+
+**Finora** is an intelligent financial transaction monitoring platform designed to address these challenges through automated data processing, configurable monitoring rules, machine learning-based anomaly detection, and AI-powered analytical assistance.
+
+The platform transforms raw financial datasets into meaningful insights through an interactive dashboard, enabling users to investigate transaction patterns, prioritize potential risks, and generate analytical reports.
+
+Developed as part of my **Python Programming Internship at LearnDepth**, Finora demonstrates the practical integration of three major technical domains:
+
+- Artificial Intelligence & Machine Learning
+- Data Science & Data Analytics
+- Full-Stack Web Development
+
+---
+
+## 🌐 Live Demonstration
+
+🔗 **Website:** https://finora-jsow.onrender.com/
+
+💻 **GitHub:** https://github.com/rohanbhowm25308/Finora
+
+> The application is deployed on Render. The free hosting instance may require some time to start after a period of inactivity.
+
+---
+
+##  Problem Statement
+
+Traditional financial monitoring systems often face challenges such as:
+
+- Difficulty analysing large transaction datasets manually.
+- Identifying unusual financial patterns.
+- Detecting repeated failed payment attempts.
+- Monitoring rapid transaction activity.
+- Managing high volumes of transaction alerts.
+- Converting complex financial information into understandable insights.
+- Maintaining data quality while processing financial records.
+
+Finora addresses these challenges by combining automated monitoring, statistical analysis, machine learning, and generative AI within a unified application.
+
+---
+
+## ✨ Key Features
+
+###  01. Intelligent Analytics Dashboard
+
+A centralized financial monitoring dashboard that provides a comprehensive overview of transaction activity.
+
+- Total transaction statistics
+- Transaction volume analysis
+- High-priority risk indicators
+- Pending review statistics
+- Interactive data visualizations
+- Transaction activity trends
+- Dynamic risk distribution
+
+---
+
+###  02. Transaction Management
+
+An efficient transaction processing and exploration system designed to simplify financial data analysis.
+
+- CSV dataset importing
+- Automatic column recognition
+- Multiple CSV format support
+- Transaction searching and filtering
+- Individual transaction inspection
+- Duplicate record identification
+- Pagination and data validation
+- Large dataset processing
+
+---
+
+###  03. Intelligent Risk Review Queue
+
+A dedicated workspace for investigating transactions that trigger monitoring rules.
+
+- High-priority transaction identification
+- Medium-priority transaction identification
+- Detailed risk explanations
+- Transaction review management
+- Mark as Reviewed functionality
+- Reopen Review functionality
+- Dynamic pending review counts
+- Human-in-the-loop decision-making
+
+Finora supports human investigation rather than automatically blocking transactions or declaring them fraudulent.
+
+---
+
+###  04. Configurable Monitoring Rules
+
+Users can customize transaction monitoring thresholds according to their analytical requirements.
+
+| Monitoring Rule | Description | Default Configuration |
+|---|---|---|
+| High-Value Transaction | Identifies transactions exceeding a monetary threshold | Above ₹50,000 |
+| Rapid Transaction Activity | Identifies multiple transactions within a short period | 3 transactions in 5 minutes |
+| Multiple Failed Payments | Identifies repeated unsuccessful payment attempts | 3 failures in 30 minutes |
+
+Additional capabilities:
+
+- Customizable financial thresholds
+- Adjustable transaction time windows
+- Automatic rule re-evaluation
+- Before-and-after statistical comparisons
+- Newly flagged transaction identification
+- Risk priority change analysis
+- Default configuration restoration
+
+---
+
+###  05. AI-Powered Financial Analyst
+
+Finora integrates Generative AI through the Groq API to provide natural-language explanations of financial monitoring results.
+
+Users can interact with the financial analyst using text or supported browser-based voice input.
+
+#### Capabilities
+
+- Financial dataset summarization
+- Transaction risk explanations
+- Customer alert pattern analysis
+- Machine learning anomaly interpretation
+- Data quality assessment
+- Natural-language interaction
+- Voice-to-text input
+- Local analytical fallback
+
+#### Example Questions
+
+> Summarize my uploaded CSV dataset.
+
+> How many transactions require immediate review?
+
+> Explain the machine learning anomalies detected in this dataset.
+
+> Which monitoring rules are triggered most frequently?
+
+> What are the data quality issues in my uploaded file?
+
+> Explain the overall financial risk distribution.
+
+The AI analyst uses selected aggregate monitoring evidence to generate contextual responses rather than relying solely on generic answers.
+
+---
+
+###  06. Automated Reports & Analytics
+
+Generate and download structured analytical reports directly from the application.
+
+| Report | Purpose |
 |---|---|
-| Overview | Valid transaction count, transaction volume, rule alerts, outliers, daily activity and priority distribution |
-| Transactions | Import a UTF-8 CSV (local: no fixed cap; hosted: see below), search, filter and view transaction details |
-| Review queue | Explicit rule explanations, priority, and manual reviewed/pending workflow |
-| Monitoring rules | Configurable amount, rapid-activity window and failed-payment thresholds |
-| AI analyst | Isolation Forest outlier detection; bounded read-only agent that selects evidence tools; optional Groq generative narrative |
-| Reports | Download transaction, alert queue, customer, rule-summary and invalid-record CSV reports |
+| Transaction Report | Complete validated transaction records |
+| Review Queue Report | Flagged transactions with risk explanations |
+| Customer Summary | Customer-level alert statistics |
+| Triggered Rules Report | Frequency of monitoring rule violations |
+| Invalid Record Report | Invalid, duplicate and incomplete transaction records |
 
-## Run in VS Code (Windows)
+Additional visual analytics include:
 
-1. Stop any old Finora server with **Ctrl+C**.
-2. Extract the new ZIP into a fresh location. Open the **Finora** folder in VS Code.
-3. Copy .env.example to .env. Add a private, valid API key. Revoke and replace any key you have previously shared or exposed. Do not copy an exposed key.
-4. In Git Bash, PowerShell, or Command Prompt, run:
+- Customer risk distribution
+- High and medium-priority alert percentages
+- Payment channel distribution
+- Transaction validation statistics
+- Dynamic analytical progress bars
 
-```bash
-py -m pip install -r requirements.txt
-py app.py
-```
+---
 
-Open **http://127.0.0.1:5000** and press **Ctrl+F5** once to avoid old cached assets. Use `py` instead of `python` on Windows if the latter points to the Microsoft Store. For macOS/Linux, run `python3 -m pip install -r requirements.txt` and `python3 app.py`.
+##  Artificial Intelligence & Machine Learning
 
-### V2 loading and interface improvements
+Finora combines multiple analytical approaches to improve transaction monitoring and interpretation.
 
-- The rules snapshot is embedded by Flask at initial page load. Transaction counts, charts, and navigation no longer wait for ML initialization.
-- Isolation Forest runs in an isolated local subprocess with a 180-second time limit. The UI updates when the model finishes. A failed or missing ML package is explained, while rule monitoring remains usable.
-- Requests have time limits and visible failure/retry feedback. If the frontend fails to initialize, the loading screen is replaced with a reload message.
-- The sidebar is wider on desktop (324–340px at large viewports), with a midnight-blue/cyan theme and subtle in-place 3D-style animations for cards, charts and statistical panels. V2.3 opens directly to the dashboard without welcome or navigation overlays. The cards now enter with more noticeable 3D scale and lift, a soft overshoot, a staggered reveal, and animated chart bars and statistics. System reduced-motion settings are respected.
-- If an old instance is still running, stop it before launching the new folder. If the workspace displays an error, check the Flask terminal and retry.
+### Machine Learning — Isolation Forest
 
-### Voice-enabled AI analyst (V2.1)
+The application uses the Isolation Forest algorithm for unsupervised anomaly detection.
 
-The conversation has a larger scrollable message area and a wider desktop layout. Type a question or click **Voice** beside Ask, grant the browser microphone permission, and speak in English (India). The recognized words appear in the editable composer. Click **Stop** or wait for dictation to end, then press **Enter** or **Ask**. Use **Shift+Enter** for a new line. Nothing is submitted automatically by speech recognition. Voice dictation uses the browser's built-in Speech Recognition API, which may use an online speech service and is not supported by every browser/version. When support or permission is unavailable, the app explains the issue; normal typing remains available. No new API key or Python library is required for browser-native voice input.
+Unlike traditional supervised classification models, Isolation Forest can identify unusual observations without requiring a labelled fraud dataset.
 
-### Generative AI setup (optional)
+| Parameter | Configuration |
+|---|---|
+| Algorithm | Isolation Forest |
+| Learning Type | Unsupervised Machine Learning |
+| Library | Scikit-learn |
+| Number of Estimators | 100 |
+| Contamination | 0.06 |
+| Random State | 42 |
+| Minimum Valid Records | 20 |
 
-Add your own valid API key to the local `.env` file:
+#### Input Features
 
-```env
-GROQ_API_KEY=your_key_here
-GROQ_MODEL=llama-3.3-70b-versatile
-SECRET_KEY=replace_with_a_long_random_secret
-```
+- Log-transformed transaction amount
+- Recent transaction frequency
+- Recent failed payment frequency
+- Payment failure indicator
 
-The backend calls the Groq Chat Completions API only when a key exists. It transmits the question you type and selected aggregate monitoring evidence, **not** raw CSVs or automatically selected transaction/customer IDs. Do not enter sensitive personal or financial data in the chat. The local agent uses question keywords to select read-only evidence tools, then either requests an LLM-generated narrative or generates a deterministic explanation locally. It is not a free-form autonomous agent. If the API is unavailable, the interface labels the local fallback; use the terminal check for diagnostics. The local fallback can distinguish greetings and CSV-summary questions. Run `py check_groq.py` (or `python check_groq.py` outside Windows) from the project folder to test the configured key and model with a synthetic question. This makes one API request and may incur a small charge. A 401 error means authentication failed, 429 quota indicates exhausted API credits or limits, and a connection error means the server could not reach Groq. Restart Flask after changing .env. Environment variables set outside .env take precedence. API usage may incur charges. Never commit the .env file.
+#### Machine Learning Workflow
 
-A blank local SECRET_KEY creates a private `instance/session.key` on first launch. For deployment, generate your own value with `py -c "import secrets; print(secrets.token_hex(32))"`.
+    Raw Transaction Data
+            │
+            ▼
+    Data Cleaning & Validation
+            │
+            ▼
+    Feature Engineering
+            │
+            ▼
+    Isolation Forest Model
+            │
+            ▼
+    Anomaly Score Generation
+            │
+            ▼
+    Statistical Outlier Identification
+            │
+            ▼
+    Dashboard & Human Review
 
-## Official assignment: standalone Python version
+Machine learning results complement the rule-based monitoring system without overriding its official risk priorities.
 
-The internship PDF permits pre-OOP Python fundamentals. The official solution is **core.py** and the supplied **data/transactions.csv**. It works with Python's standard library, independently of Flask, ML, AI, SQLite or external services.
+> Anomaly scores represent statistical unusualness and are not confirmed fraud probabilities.
 
-```bash
-python core.py
-python core.py data/transactions.csv --out reports --amount 50000
-```
+---
 
-It writes all five CSV reports to `reports/`. The bundled fictional CSV has 343 rows: 340 valid transactions and 3 deliberately invalid/duplicate rows. The default rules flag 18 distinct transactions. The advanced website is a portfolio extension and should be submitted as such only if LearnDepth permits it.
+##  Generative AI & Tool-Based Agent Architecture
 
-### Rule logic
+Finora implements a bounded, tool-based analytical agent that selects relevant analytical functions according to the user's question.
 
-- High amount: amount strictly greater than the configured threshold (default ₹50,000).
-- Rapid activity: current transaction is the third or later transaction for the same customer within the inclusive five-minute lookback.
-- Multiple failed payments: current failed transaction is the third or later failed payment for the same customer within the inclusive 30-minute lookback.
-- High review priority: two or more rules, or repeated failed payments. Medium: one other rule. No triggered rule: not flagged.
-- The engine normalizes offset-aware timestamps to UTC, treats naive timestamps as UTC, orders transactions chronologically (ID breaks ties), and checks each transaction once. The same transaction/rule pair is never duplicated.
-- Missing fields, malformed timestamps, invalid amounts, unsupported statuses and duplicate IDs are excluded with explanations.
+| Analytical Tool | Responsibility |
+|---|---|
+| Rule Monitor | Analyses triggered rules and transaction priorities |
+| Customer Analytics | Evaluates customer-level alert patterns |
+| Dataset Analytics | Calculates transaction statistics and distributions |
+| Validation Agent | Identifies invalid records and data quality issues |
+| Anomaly Agent | Retrieves machine learning results and availability |
 
-CSV headers:
+### AI Processing Workflow
 
-```csv
-transaction_id,customer_id,timestamp,amount,channel,status
-DEMO-1,C-1,2026-12-13T10:00:00,75000,UPI,success
-```
+    User Question / Voice Input
+                │
+                ▼
+       Intent Identification
+                │
+                ▼
+     Analytical Tool Selection
+                │
+                ▼
+      Monitoring Data Analysis
+                │
+                ▼
+       Aggregate Evidence
+                │
+                ▼
+          Groq LLM API
+                │
+                ▼
+    Contextual Financial Insights
 
-Accepted statuses: success, failed, pending. Use ISO-8601 timestamps; timestamps are required for this implementation.
+The current agent uses deterministic intent-based tool selection combined with optional LLM-generated explanations.
 
-## Architecture
+If the external AI service is unavailable, Finora continues to provide rule-based local analytical responses.
 
-```text
-Finora/
-├── app.py                # Flask routes and signed browser session
-├── core.py               # Standalone assignment rules + CSV reporting
-├── service.py            # SQLite persistence, analytics, model orchestration
-├── check_groq.py       # Safe API connection test
-├── intelligence.py       # Isolation Forest + tool-selecting AI analyst
-├── generate_data.py      # Deterministic fictional data generation
-├── templates/index.html
-├── static/style.css
-├── static/app.js
-├── data/transactions.csv
-├── tests/
-├── .env                  # Ready-to-edit blank local configuration
-├── .env.example
-└── requirements.txt
-```
+---
 
-The ML model uses log amount, recent activity count, recent failure count, and failed status. It requires at least 20 valid records. Isolation Forest is unsupervised and configured with 6% expected contamination; scores are **not fraud probabilities**. No model accuracy claim is made because the demo lacks ground-truth fraud labels.
+##  System Architecture
 
-## Test
+    ┌─────────────────────────────────────────────┐
+    │                USER INTERFACE               │
+    │          HTML5 • CSS3 • JavaScript          │
+    │      Dashboard • Reports • AI Analyst       │
+    └──────────────────────┬──────────────────────┘
+                           │
+                           ▼
+    ┌─────────────────────────────────────────────┐
+    │              FLASK BACKEND                  │
+    │       REST APIs • Session Management        │
+    │       CSV Processing • Business Logic       │
+    └──────────────────────┬──────────────────────┘
+                           │
+              ┌────────────┼────────────┐
+              ▼            ▼            ▼
+       ┌────────────┐ ┌──────────┐ ┌────────────┐
+       │ Rule-Based │ │ Machine  │ │ Generative │
+       │ Monitoring │ │ Learning │ │     AI     │
+       │   Engine   │ │  Model   │ │  Groq API  │
+       └──────┬─────┘ └────┬─────┘ └─────┬──────┘
+              │            │             │
+              └────────────┼─────────────┘
+                           ▼
+    ┌─────────────────────────────────────────────┐
+    │           DATA & ANALYTICS LAYER            │
+    │        Pandas • NumPy • SQLite • CSV        │
+    └──────────────────────┬──────────────────────┘
+                           │
+                           ▼
+    ┌─────────────────────────────────────────────┐
+    │          INSIGHTS & RISK REPORTING          │
+    │    Alerts • Statistics • Exportable CSVs   │
+    └─────────────────────────────────────────────┘
 
-```bash
-py -m unittest discover -s tests -v
-```
+---
 
-Tests cover thresholds, time windows, seeded examples, duplicate alerts, malformed records, CSV outputs, ML, review status, configurable rules, agent fallback and Flask API routes. Run the frontend regression check (requires Node.js) from Git Bash: 
+##  Technology Stack
 
-```bash
-py -c "from service import new_state,snapshot; import json; print(json.dumps(snapshot(new_state(),False)))" > state.json
-node tests/test_frontend.js state.json
-```
-Remove the temporary state.json afterward. V2: 10 Python tests passed, including ML subprocess timeout and crash handling. The Flask test-client test was skipped because Flask could not be installed in the build workspace. The six frontend templates, direct boot without fetch, in-section card transitions, search/detail, review, analyst response UI, editable voice transcription, keyboard submission and microphone/browser error handling passed a dependency-free mocked-DOM test. Physical microphone and live speech service testing must be performed in the user's browser. This is not a live browser test. External generative AI requires an API key. Render Edition adds mocked Groq request and error tests, distinct CSV/greeting fallback, and terminal diagnostics.
+| Category | Technologies |
+|---|---|
+| Frontend | HTML5, CSS3, JavaScript |
+| Backend | Python, Flask |
+| Machine Learning | Scikit-learn, Isolation Forest |
+| Generative AI | Groq API, Llama 3.3 70B Versatile |
+| Data Science | Pandas, NumPy |
+| Database | SQLite |
+| Data Processing | Python CSV Module |
+| Voice Recognition | Web Speech API |
+| API Architecture | REST APIs |
+| Environment Management | Python Dotenv |
+| Production Server | Gunicorn |
+| Version Control | Git, GitHub |
+| Cloud Deployment | Render |
+| Development Environment | Visual Studio Code |
 
-## Deployment (optional)
+---
 
+##  Dataset Testing & Performance
 
-## Important
+Finora has been tested locally using multiple synthetic financial transaction datasets.
 
-All bundled records are fictional. This is a student project, not a banking fraud detection service. Rule alerts and statistical outliers support manual review only. The AI agent provides informational summaries, not automatic fraud decisions.
+| Dataset | Total Records | Valid Records | Invalid Records | Rule Alerts |
+|---|---:|---:|---:|---:|
+| Demo Transactions | 343 | 340 | 3 | 18 |
+| Retail Transactions | 1,200 | 1,200 | 0 | 17 |
+| Financial Payments | 60,000 | 60,000 | 0 | 892 |
 
-Set INSTAGRAM_HANDLE in .env to display your Instagram link. Restart Flask. CSV imports accept UTF-8 comma, semicolon and tab delimiters. Local runs have no fixed upload byte or row cap. Analysis, SQLite storage and browser rendering still use the full dataset, so RAM, disk, browser and server limits apply. Use only trusted local files. ML worker timeout: 180 seconds.
+### Large Dataset Analysis
+
+The 60,000-record synthetic payments dataset produced the following monitoring results under the default rules:
+
+| Metric | Result |
+|---|---:|
+| Total Transactions | 60,000 |
+| Valid Transactions | 60,000 |
+| Flagged Transactions | 892 |
+| High-Priority Alerts | 300 |
+| Medium-Priority Alerts | 592 |
+| High-Value Rule Triggers | 595 |
+| Rapid Activity Rule Triggers | 300 |
+| Failed Payment Rule Triggers | 300 |
+| Invalid Records | 0 |
+
+Individual transactions may trigger multiple monitoring rules.
+
+These results demonstrate the application's data processing and monitoring capabilities. They do not represent measured fraud detection accuracy.
+
+---
+
+##  Installation & Local Setup
+
+### 1. Clone the Repository
+
+    git clone https://github.com/rohanbhowm25308/Finora.git
+
+### 2. Navigate to the Project Directory
+
+    cd Finora
+
+### 3. Create a Virtual Environment
+
+    python -m venv .venv
+
+### 4. Activate the Virtual Environment
+
+**Windows PowerShell**
+
+    .venv\\Scripts\\Activate.ps1
+
+**Windows Git Bash**
+
+    source .venv/Scripts/activate
+
+**Linux / macOS**
+
+    source .venv/bin/activate
+
+### 5. Install Dependencies
+
+    pip install -r requirements.txt
+
+### 6. Configure Environment Variables
+
+Create a `.env` file in the root directory using `.env.example` as a reference.
+
+    GROQ_API_KEY=your_groq_api_key
+    GROQ_MODEL=llama-3.3-70b-versatile
+    SECRET_KEY=your_secret_key
+    PORT=5000
+    SECURE_COOKIE=0
+
+Generate a secure Flask secret key using:
+
+    python -c "import secrets; print(secrets.token_hex(32))"
+
+Obtain a Groq API key from:
+
+https://console.groq.com/keys
+
+The application can also operate in local analytical mode without a Groq API key.
+
+### 7. Test Groq Connectivity
+
+    python check_groq.py
+
+### 8. Run the Application
+
+    python app.py
+
+For Windows systems using the Python launcher:
+
+    py app.py
+
+### 9. Open the Application
+
+    http://127.0.0.1:5000
+
+---
+
+##  Supported CSV Format
+
+Finora supports financial transaction datasets containing the following essential fields.
+
+| Column | Description | Example |
+|---|---|---|
+| transaction_id | Unique transaction identifier | TX-10001 |
+| customer_id | Unique customer identifier | CUST-001 |
+| timestamp | Transaction date and time | 2026-12-13T10:30:00 |
+| amount | Transaction amount | 25000 |
+| channel | Payment method | UPI |
+| status | Transaction status | success |
+
+### Sample CSV Dataset
+
+    transaction_id,customer_id,timestamp,amount,channel,status
+    TX-10001,CUST-001,2026-12-13T10:30:00,25000,UPI,success
+    TX-10002,CUST-002,2026-12-13T10:32:00,75000,NEFT,success
+    TX-10003,CUST-003,2026-12-13T10:35:00,15000,Wallet,failed
+    TX-10004,CUST-001,2026-12-13T10:36:00,12500,Card,pending
+    TX-10005,CUST-004,2026-12-13T10:40:00,98000,IMPS,success
+
+### Supported Data Variations
+
+- UTF-8 and BOM-marked UTF-16 encoding
+- Comma-separated CSV files
+- Semicolon-separated CSV files
+- Tab-separated datasets
+- Pipe-separated datasets
+- Common alternative column names
+- Multiple date and timestamp formats
+- INR currency formatting
+- Additional non-essential columns
+
+### Data Validation
+
+The application identifies:
+
+- Missing required values
+- Duplicate transaction identifiers
+- Invalid transaction amounts
+- Invalid timestamps
+- Unsupported payment statuses
+- Incomplete transaction records
+
+Invalid records are excluded from monitoring and made available through a downloadable validation report.
+
+---
+
+##  API Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | Load application dashboard |
+| GET | `/healthz` | Application health check |
+| GET | `/api/state` | Retrieve workspace data |
+| POST | `/api/import` | Import financial CSV dataset |
+| POST | `/api/run` | Execute transaction monitoring |
+| POST | `/api/reset` | Restore demonstration dataset |
+| POST | `/api/rules` | Update monitoring thresholds |
+| POST | `/api/review` | Update transaction review status |
+| POST | `/api/analyst` | Generate financial insights |
+| GET | `/api/report/<name>` | Download analytical reports |
+
+---
+
+##  Cloud Deployment
+
+Finora is configured for deployment on Render using Gunicorn.
+
+| Configuration | Value |
+|---|---|
+| Service Type | Web Service |
+| Runtime | Python |
+| Framework | Flask |
+| Hosting Platform | Render |
+| Branch | main |
+| Health Check | /healthz |
+
+### Build Command
+
+    pip install -r requirements.txt
+
+### Start Command
+
+    gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 120
+
+### Environment Variables
+
+| Variable | Description |
+|---|---|
+| GROQ_API_KEY | Generative AI API credential |
+| GROQ_MODEL | Configured language model |
+| SECRET_KEY | Flask session security |
+| SECURE_COOKIE | Enable secure cookies for HTTPS |
+| MAX_UPLOAD_MB | Maximum upload request size |
+| MAX_CSV_ROWS | Maximum CSV record count |
+| ML_MAX_ROWS | Hosted machine learning processing threshold |
+| OPENBLAS_NUM_THREADS | Numerical processing resource management |
+
+The public deployment is configured for a maximum of 100,000 CSV rows and 32 MB upload requests by default. Actual processing capacity depends on available server resources.
+
+To conserve hosted resources, Isolation Forest processing is limited to 20,000 records by default. Larger supported datasets continue to receive rule-based analysis and reporting.
+
+---
+
+##  Security & Privacy
+
+Finora incorporates several security-conscious development practices:
+
+- Environment-based API key management
+- Server-side API communication
+- Session-based workspace separation
+- Secure cookie configuration
+- CSV input validation
+- Controlled public chatbot usage
+- Aggregate evidence-based AI analysis
+- Git exclusion of sensitive configuration files
+
+The Groq integration sends the user's question and selected aggregate statistics rather than automatically transmitting complete transaction datasets.
+
+**Important:** This application is an educational and portfolio demonstration. Use synthetic or anonymized transaction datasets only. Do not upload confidential banking information, payment credentials or sensitive customer data.
+
+---
+
+##  Testing
+
+Run the Python test suite using:
+
+    python -m unittest discover -s tests -v
+
+The application includes tests covering:
+
+- Transaction validation
+- Monitoring rule execution
+- Duplicate transaction detection
+- CSV importing and reporting
+- Risk classification
+- Review status management
+- Machine learning availability
+- API error handling
+- Local AI fallback
+- Flask API routes
+- Frontend interactions
+
+### Development Testing Summary
+
+| Test Category | Status |
+|---|---|
+| Python Unit and Integration Tests | ✅ 14 Passed |
+| CSV Import Testing | ✅ Passed |
+| 60,000-Record Dataset Import | ✅ Passed Locally |
+| Report Generation | ✅ Passed |
+| Review Status Updates | ✅ Passed |
+| Simulated Frontend Regression Tests | ✅ Passed |
+| Mocked Generative AI Integration | ✅ Passed |
+
+---
+
+## 💡 What Makes Finora Different?
+
+Unlike a conventional financial dashboard that only displays transaction statistics, Finora combines multiple analytical approaches into a single interactive platform.
+
+- **Rule-Based Intelligence:** Transparent and configurable financial monitoring.
+- **Machine Learning:** Unsupervised identification of unusual transaction patterns.
+- **Generative AI:** Contextual explanations of financial insights.
+- **Data Engineering:** Flexible CSV ingestion and validation.
+- **Human-in-the-Loop:** Review-driven decision support.
+- **Full-Stack Integration:** Connected frontend, backend, database and analytical services.
+
+The objective is not simply to identify unusual transactions but to help users understand why those transactions deserve further investigation.
+
+---
+
+## 👨‍💻 Developer
+
+### Rohan Bhowmik
+
+**Aspiring AI/ML Engineer | Data Science Enthusiast | Full-Stack Developer**
+
+B.Tech in Computer Science & Engineering  
+
+Passionate about developing intelligent applications that combine artificial intelligence, machine learning, data science and modern web technologies to solve meaningful real-world problems.
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Rohan_Bhowmik-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/rohan-bhowmik-b014473a1/)
+[![GitHub](https://img.shields.io/badge/GitHub-rohanbhowm25308-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/rohanbhowm25308)
+
+---
+
+##  Contributions
+
+Feedback, suggestions and improvements are welcome.
+
+1. Fork the repository.
+2. Create a new feature branch.
+3. Implement and test your changes.
+4. Commit your changes.
+5. Submit a pull request.
+
+---
+
+## ⚠️ Disclaimer
+
+Finora is an educational financial analytics and transaction monitoring project. It is not a certified banking security system, regulated financial advisory service or production-grade fraud prevention platform.
+
+All generated alerts and machine learning predictions require appropriate human investigation.
+
+---
+
+<div align="center">
+
+## ⭐ Support Finora
+
+If you find this project interesting or useful, consider giving the repository a star!
+
+**Built with Python, Machine Learning, Generative AI and a passion for innovation.**
+
+### Finora — Turning Transactions into Intelligence.
+
+**Designed & Developed by Rohan Bhowmik**
+
+</div>
