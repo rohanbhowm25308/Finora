@@ -54,6 +54,9 @@ ALIASES = [
 STATUS = {k:v for v,words in [('success','success successful succeeded completed paid approved settled'),('failed','failed failure declined rejected unsuccessful'),('pending','pending processing initiated')] for k in words.split()}
 
 def read_csv(content):
+    return list(iter_csv(content,int(os.getenv("MAX_CSV_ROWS","100000" if os.getenv("RENDER") else "0"))))
+
+def iter_csv(content,limit=0):
     stream=io.StringIO(content.lstrip("\ufeff")) if isinstance(content,str) else content
     header=stream.readline()
     while header and not header.strip():
@@ -72,23 +75,23 @@ def read_csv(content):
                     break
         missing=[k for k in FIELDS if k not in mapping]
         if missing: raise ValueError("Missing columns: "+", ".join(missing)+". Check the CSV header. Required: "+", ".join(FIELDS))
-        rows=[]
-        limit=int(os.getenv("MAX_CSV_ROWS","100000" if os.getenv("RENDER") else "0"))
+        count=0
+        time_idx=names.index("time") if "time" in names else None
         for values in csv.reader(stream,delimiter=sep,strict=True):
             if not values: continue
-            if limit and len(rows)>=limit: raise ValueError(f"Limit: {limit:,} rows. Split the CSV or run locally.")
+            if limit and count>=limit: raise ValueError(f"Limit: {limit:,} rows. Split the CSV or run locally.")
             row={k:values[i].strip() if i<len(values) else "" for k,i in mapping.items()}
-            if len(values)>len(names): raise ValueError(f"Extra fields in record {len(rows)+1}. Quote amounts containing commas.")
-            if 'time' in names and names.index('time')<len(values) and ':' not in row['timestamp']:
+            if len(values)>len(names): raise ValueError(f"Extra fields in record {count+1}. Quote amounts containing commas.")
+            if time_idx is not None and time_idx<len(values) and ':' not in row['timestamp']:
                 row['timestamp']+=' '+values[names.index('time')].strip()
             amount=re.sub(r'^(?:₹|INR|Rs\.?)\s*','',row['amount'],flags=re.I)
             if re.fullmatch(r'\d{1,3}(?:,\d{2})*,\d{3}(?:\.\d+)?',amount): amount=amount.replace(',','')
             row['amount']=amount
             status=row['status'].lower()
             row['status']=STATUS.get(status,status)
-            rows.append(row)
-        if not rows: raise ValueError("The uploaded CSV is empty.")
-        return rows
+            count+=1
+            yield row
+        if not count: raise ValueError("The uploaded CSV is empty.")
     except csv.Error as error:
         raise ValueError("Malformed CSV: "+str(error)) from error
 

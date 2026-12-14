@@ -160,3 +160,5 @@ footer.credits{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-betwee
 .quality-pass strong{display:block}
 @media(max-width:600px){.table-footer .actions button.btn{padding:9px 12px}.analyst-layout .chat-message p,.analyst-layout #question{font-size:16px}}
 .ratebar{display:flex;overflow:hidden;background:#e3ebf3;height:10px;border-radius:8px;margin:7px 0 4px}.ratebar i{background:#db5263}.ratebar i+i{background:#eda934}.ratekey{color:#4d637a;font-size:12px}.rerun{margin-top:20px;scroll-margin:85px}.rerun h2{margin:0;font-size:20px}.rerun p{font-size:14px;color:#405b71}.rerun td,.rerun th{font-size:14px}.rerun td strong{color:#067383}.stat-row{flex-wrap:wrap;gap:4px}
+
+#importNote{margin:20px 3% 0;padding:15px 20px;background:#e4f7f4;color:#124c56;border:1px solid #b6deda;border-radius:14px;font-size:15px;overflow-wrap:anywhere}#importNote summary{margin-top:8px;cursor:pointer}#importNote progress{display:block;width:100%;accent-color:#16899d;margin-top:9px}#importNote a{color:#035c82;text-decoration:underline}

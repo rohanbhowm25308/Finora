@@ -44,7 +44,7 @@ calls=deque()
 
 @app.before_request
 def public_demo():
-    if request.path=="/healthz": return
+    if request.path in ("/healthz","/api/progress") or request.path.startswith("/static/"): return
     if request.method=="POST" and request.headers.get("Sec-Fetch-Site")=="cross-site":
         return jsonify(error="Use the Finora site to submit requests."),403
     if not gate.acquire(timeout=45):
@@ -60,6 +60,102 @@ def public_demo():
 @app.teardown_request
 def release_gate(error):
     if request.environ.pop("finora.lock",False): gate.release()
+
+import big, time, gzip, io, shutil
+from threading import Thread
+from contextlib import closing
+jobs={}
+worker=Lock()
+def base():
+    return big.ROOT/session.setdefault("workspace_id",secrets.token_hex(16))
+def db():
+    return base().with_suffix('.db')
+
+@app.post('/api/part')
+def part():
+    path=base().with_suffix('.part')
+    offset=int(request.args.get('offset','0'))
+    if jobs.get(str(base()),{}).get("running"):raise ValueError("Import in progress.")
+    if offset==0:
+        for f in big.ROOT.iterdir():
+            if f.suffix in ('.db','.part') and time.time()-f.stat().st_mtime>86400:
+                f.unlink(missing_ok=True)
+        if jobs.get(str(base()),{}).get('running'):raise ValueError('Import in progress.')
+    elif not path.exists() or path.stat().st_size!=offset:raise ValueError('Upload interrupted. Select the file again.')
+    raw=request.stream.read(4194305)
+    if request.args.get('gzip')=='1':
+        try:raw=gzip.GzipFile(fileobj=io.BytesIO(raw)).read(4194305)
+        except Exception:raise ValueError('Compressed chunk damaged.')
+    if not 0<len(raw)<=4194304:raise ValueError('Invalid chunk size.')
+    if offset+len(raw)>int(os.getenv('BULK_MB','256'))*1048576:raise ValueError('Large file exceeds the configured BULK_MB limit.')
+    if shutil.disk_usage(big.ROOT).free<256*1048576:raise ValueError('Not enough temporary storage.')
+    with path.open('ab' if offset else 'wb') as f:f.write(raw)
+    return jsonify(offset=offset+len(raw))
+
+def process(key,rules):
+    part=Path(key+'.part');tmp=Path(key+'.tmp')
+    def progress(stage,count):jobs[key]=dict(running=True,stage=stage,count=count)
+    try:
+        tmp.unlink(missing_ok=True)
+        with part.open('rb') as f:
+            bom=f.read(2);f.seek(0)
+            with io.TextIOWrapper(f,encoding='utf-16' if bom in (b'\xff\xfe',b'\xfe\xff') else 'utf-8-sig',newline='') as text:
+                big.build(tmp,text,rules,progress)
+        tmp.replace(key+'.db')
+        jobs[key]=dict(running=False)
+    except Exception as e:
+        app.logger.exception('Import failed')
+        jobs[key]=dict(running=False,error=str(e)[:300] if isinstance(e,ValueError) else 'Processing failed. Check disk space or split this CSV.')
+    finally:
+        tmp.unlink(missing_ok=True);part.unlink(missing_ok=True);worker.release()
+
+@app.post('/api/finish')
+def finish():
+    key=str(base())
+    if not Path(key+'.part').exists():raise ValueError('Upload missing.')
+    if db().exists():
+        with closing(big.conn(db())) as c:rules=big.info(c)['rules']
+    else:rules=workspace()[1]['rules']
+    if not worker.acquire(False):return jsonify(error='Another import is running. Try again shortly.'),429
+    jobs[key]=dict(running=True,stage='Validating',count=0)
+    Thread(target=process,args=(key,rules),daemon=True).start()
+    return jsonify(started=True)
+
+@app.get('/api/progress')
+def progress():
+    return jsonify(jobs.get(str(base()),{'error':'Import interrupted by server restart. Retry the upload.'}))
+
+@app.before_request
+def bulk_routes():
+    route=request.path
+    if route not in ('/','/api/state','/api/run','/api/rules','/api/review','/api/analyst','/api/page','/api/errors') and not route.startswith('/api/report/'):return
+    if request.method not in ('GET','POST') or not request.url_rule or not db().exists():return
+    path=db()
+    path.touch()
+    if route.startswith('/api/report/'):
+        name=route.split('/')[-1]
+        if name not in ('alerts','transactions','invalid','customers','rules'):raise ValueError('Unknown report')
+        return Response(big.export(path,name),mimetype='text/csv',headers={'Content-Disposition':f'attachment; filename="finora_{name}.csv"'})
+    with closing(big.conn(path)) as c:
+        if route=='/api/page':return jsonify(big.page(c,request.args))
+        if route=='/api/errors':return jsonify(rows=big.bad(c,max(0,int(request.args.get('page',0)))))
+        data=request.get_json(silent=True) or {}
+        if route=='/api/review':
+            if data.get('status') not in ('Reviewed','Pending'):raise ValueError('Invalid status')
+            if not c.execute('update flags set review=? where i=(select rowid from t where id=?)',(data['status'],data.get('transaction_id'))).rowcount:raise ValueError('Alert not found')
+            c.commit()
+        if route=='/api/rules':
+            big.rerun(c,data);c.commit()
+        result=big.info(c)
+        if route=='/api/review':result['transactions']=list(big.records(c,False,' where id=?',(data['transaction_id'],)))
+        if route=='/api/analyst':return jsonify(analyst(result,data.get('question','')))
+        if route=='/':return render_template('index.html',initial_state=result,initial_error=None,instagram=os.getenv('INSTAGRAM_HANDLE','').strip().lstrip('@'))
+        return jsonify(result)
+
+@app.get('/api/page')
+@app.get('/api/errors')
+def expired():
+    raise ValueError("Dataset expired. Refresh the workspace.")
 
 def compact(data):
     if len(data["transactions"])>5000:
@@ -128,6 +224,25 @@ def import_file():
     upload = request.files.get("file")
     if not upload or not upload.filename.lower().endswith(".csv"):
         raise ValueError("Choose a CSV file.")
+    upload.stream.seek(0,2)
+    size=upload.stream.tell()
+    upload.stream.seek(0)
+    if size>2097152:
+        path=db()
+        if jobs.get(str(base()),{}).get("running") or not worker.acquire(False):
+            return jsonify(error="Import in progress. Please retry later."),429
+        tmp=path.with_suffix(".direct")
+        try:
+            tmp.unlink(missing_ok=True)
+            bom=upload.stream.read(2)
+            upload.stream.seek(0)
+            with io.TextIOWrapper(upload.stream,encoding='utf-16' if bom in (bytes([255,254]),bytes([254,255])) else 'utf-8-sig',newline='') as text:
+                big.build(tmp,text,state["rules"])
+            tmp.replace(path)
+            with closing(big.conn(path)) as c:return jsonify(big.info(c))
+        finally:
+            tmp.unlink(missing_ok=True)
+            worker.release()
     try:
         from io import TextIOWrapper
         bom=upload.stream.read(2)
@@ -140,11 +255,13 @@ def import_file():
     if not result["transactions"]:
         raise ValueError("No valid transactions. Check dates, amounts and statuses. Previous data retained.")
     save_state(ident, state)
+    db().unlink(missing_ok=True)
     return jsonify(compact(result))
 
 @app.post("/api/reset")
 def reset():
     ident, _ = workspace()
+    db().unlink(missing_ok=True)
     state = new_state()
     save_state(ident, state)
     return jsonify(compact(snapshot(state)))

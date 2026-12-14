@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Finora transaction risk monitoring workspace">
   <title>Finora — Risk workspace</title>
-  <link rel="stylesheet" href="/static/style.css?v=public2">
+  <link rel="stylesheet" href="/static/style.css?v=bulk3">
 </head>
 <body>
   <div class="app-shell">
@@ -30,6 +30,7 @@
         <div class="breadcrumbs"><button class="icon-btn mobile-toggle" id="menuBtn" aria-label="Toggle navigation"><span data-icon="menu"></span></button><span class="crumb-muted">Workspace</span><span data-icon="chevronright"></span><strong id="breadcrumb">Overview</strong></div>
         <div class="header-actions"><span class="engine-status" id="engineStatus" role="status"><span class="green-dot"></span> Initializing</span><span class="source-pill"><span class="green-dot"></span><span id="sourceLabel">Demo dataset</span></span><button class="icon-btn" id="refreshBtn" title="Refresh data" aria-label="Refresh data"><span data-icon="refresh"></span></button></div>
       </header>
+      <section id="importNote" hidden role="status"></section>
       <main id="main" aria-live="off">
         <div class="loading-state"><span class="spinner"></span><p>Opening your risk workspace…</p><noscript><p>Enable JavaScript to use the dashboard.</p></noscript></div>
       </main>
@@ -37,10 +38,7 @@
         <div><strong>Finora</strong><span>Python · Flask · Machine Learning · Generative AI · Agentic AI</span></div>
         <div><span>Developed by <strong>Rohan Bhowmik</strong></span>
         <nav aria-label="Developer profiles"><a href="https://www.linkedin.com/in/rohan-bhowmik-b014473a1/" target="_blank" rel="noopener">LinkedIn ↗</a>
-       <a href="https://www.instagram.com/rohan_._.bhowmik.84/"
-   target="_blank" rel="noopener noreferrer">
-   Instagram ↗
-</a>
+        {% if instagram %}<a href="https://www.instagram.com/{{ instagram|urlencode }}/" target="_blank" rel="noopener">Instagram ↗</a>{% endif %}
         <a href="https://github.com/rohanbhowm25308" target="_blank" rel="noopener">GitHub ↗</a></nav></div>
       </footer>
     </div>
@@ -58,6 +56,6 @@
       }
     }, 10000);
   </script>
-  <script src="/static/app.js?v=public2" defer></script>
+  <script src="/static/app.js?v=bulk3" defer></script>
 </body>
 </html>

@@ -72,6 +72,14 @@ def build_evidence(result, question):
     if any(x in q for x in ("anomal", "machine", "ml", "overview", "summar")):
         facts["machine_learning"] = result["ml"]
         steps.append({"tool": "Anomaly Agent", "detail": "Retrieved Isolation Forest results and availability."})
+    if result.get("bulk"):
+        s=result["summary"]
+        if "dataset_summary" in facts:
+            d=facts["dataset_summary"]
+            d.update(result["stats"],valid=s["total"],invalid=s["invalid"],total_amount=s["volume"],average_amount=round(s["volume"]/s["total"],2),channels={v["name"]:v["count"] for v in s["channels"] if v["name"].upper() in known_channels})
+        if "risk_summary" in facts:facts["risk_summary"].update(valid=s["total"],flagged=s["flagged"],high_priority=s["high"],pending=s["pending"])
+        if "data_quality" in facts:facts["data_quality"]["invalid_rows"]=s["invalid"]
+        if "customer_summary" in facts:facts["customer_summary"]["customers_with_alerts"]=result["customerTotal"]
     return facts, steps
 
 def local_narrative(facts, question=""):
